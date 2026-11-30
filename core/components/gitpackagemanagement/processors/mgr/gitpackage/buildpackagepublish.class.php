@@ -207,6 +207,21 @@ class GitPackageManagementBuildPackagePublishProcessor extends GitPackageManagem
     }
 
     /**
+     * Get the minimal major.minor MODX version of the modx dependency, i.e. 2.8 for >=2.8.0-pl
+     *
+     * @return string
+     */
+    private function getMinimalModxVersion(): string
+    {
+        foreach ($this->config->getDependencies() as $dependency) {
+            if ($dependency['name'] === 'modx' && preg_match('/^\s*(?:>=|\^|~)?\s*(\d+\.\d+)/', $dependency['version'], $matches)) {
+                return $matches[1];
+            }
+        }
+        return (string)$this->packeteer->getOption('minimal_modx_version');
+    }
+
+    /**
      * @return void
      * @throws Exception
      */
@@ -227,7 +242,7 @@ class GitPackageManagementBuildPackagePublishProcessor extends GitPackageManagem
             'instructions' => mb_convert_encoding($packageAttributes['readme'], 'UTF-8', 'ISO-8859-1'),
             'changelog' => mb_convert_encoding($packageAttributes['changelog'], 'UTF-8', 'ISO-8859-1'),
             'license' => mb_convert_encoding($packageAttributes['license'], 'UTF-8', 'ISO-8859-1'),
-            'modx_version' => $this->modx->getOption('modx_version', $buildOptions, $this->packeteer->getOption('minimal_modx_version'))
+            'modx_version' => $this->modx->getOption('modx_version', $buildOptions, $this->getMinimalModxVersion())
         );
         $packageInfo = "<?php\n" .
             'return ' . var_export($packageInfoArray, true) . ";\n";

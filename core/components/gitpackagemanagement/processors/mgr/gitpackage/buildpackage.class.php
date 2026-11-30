@@ -221,7 +221,11 @@ class GitPackageManagementBuildPackageProcessor extends modObjectProcessor {
         if (!empty($dependencies)) {
             $packageAttributes['requires'] = array();
             foreach ($dependencies as $dependency) {
-                $packageAttributes['requires'][$dependency['name']] = $dependency['version'];
+                // Join multiple constraints of a dependency, i.e. >=2.6,<3.0
+                $name = $dependency['name'];
+                $packageAttributes['requires'][$name] = isset($packageAttributes['requires'][$name])
+                    ? $packageAttributes['requires'][$name] . ',' . $dependency['version']
+                    : $dependency['version'];
             }
         }
 
