@@ -210,6 +210,20 @@ class BuildPublish extends Build
     }
 
     /**
+     * Get the minimal major.minor MODX version of the modx requirement, i.e. 3.0 for >=3.0.0-rc1
+     *
+     * @return string
+     */
+    private function getMinimalModxVersion(): string
+    {
+        $requires = $this->config->build->__get('requires');
+        if (preg_match('/^\s*(?:>=|\^|~)?\s*(\d+\.\d+)/', $requires['modx'] ?? '', $matches)) {
+            return $matches[1];
+        }
+        return (string)$this->packeteer->getOption('minimal_modx_version');
+    }
+
+    /**
      * @return void
      * @throws Exception
      */
@@ -233,7 +247,7 @@ class BuildPublish extends Build
             'instructions' => mb_convert_encoding($packageAttributes['readme'], 'UTF-8', 'ISO-8859-1'),
             'changelog' => mb_convert_encoding($packageAttributes['changelog'], 'UTF-8', 'ISO-8859-1'),
             'license' => mb_convert_encoding($packageAttributes['license'], 'UTF-8', 'ISO-8859-1'),
-            'modx_version' => $this->config->build->__get('requires')['modx'] ?? $this->packeteer->getOption('minimal_modx_version')
+            'modx_version' => $this->getMinimalModxVersion()
         );
         $packageInfo = "<?php\n" .
             'return ' . var_export($packageInfoArray, true) . ";\n";
